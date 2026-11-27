@@ -11,7 +11,6 @@ async function createUserToDB(payload: RegisterPayload) {
 async function loginUserToDB(payload: LoginPayload) {
     const { email, password } = payload;
     const result = await authRepository.loginUserSQL(email);
-    console.log(result);
 
     if (result.rowCount === 0) {
         throw new Error("Invalid email or password", {
@@ -40,7 +39,7 @@ async function loginUserToDB(payload: LoginPayload) {
     };
 
     const token = jwt.sign(authPayload, `${process.env.JWT_SECRET_KEY}`, {
-        expiresIn: "1d",
+        expiresIn: "10d",
     });
 
     return {

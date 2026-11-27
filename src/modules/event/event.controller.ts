@@ -1,0 +1,25 @@
+import type { Request, Response } from "express";
+import sendResponse from "../../utils/sendResponse";
+import { eventService } from "./event.service";
+
+async function createEvent(req: Request, res: Response) {
+    try {
+        const result = await eventService.createEventToDB(
+            req.body,
+            Number(req?.user?.id),
+        );
+        sendResponse(
+            res,
+            201,
+            true,
+            "Event created successfully",
+            result.rows[0],
+        );
+    } catch (error: any) {
+        sendResponse(res, error.cause.code || 400, false, error.message);
+    }
+}
+
+export const eventController = {
+    createEvent,
+};

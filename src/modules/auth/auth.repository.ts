@@ -9,7 +9,7 @@ async function createUserSQL(payload: RegisterPayload) {
     const sql = await pool.query(
         `
         INSERT INTO users (name, email, password, role)
-        VALUES ($1, $2, $3, $4)
+        VALUES ($1, $2, $3, COALESCE($4, 'attendee'))
         RETURNING id, name, role, created_at, updated_at
     `,
         [name, email, hashPassword, role],
