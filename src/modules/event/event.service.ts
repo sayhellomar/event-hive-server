@@ -16,6 +16,11 @@ async function getEventFromDB(id: number) {
     return result;
 }
 
+// async function deleteEventFromDB(id: number) {
+//     const result = await eventRepository.deleteEventSQL(id);
+//     return result;
+// }
+
 export const eventService = {
     createEventToDB,
     getEventsFromDB,

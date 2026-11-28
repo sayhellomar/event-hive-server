@@ -50,10 +50,22 @@ async function getEvent(req: Request, res: Response) {
             result.rows[0],
         );
     } catch (error: any) {
-        console.log(error);
         sendResponse(res, 400, false, error.message);
     }
 }
+
+// async function deleteEvent(req: Request, res: Response) {
+//     const { id } = req.params;
+//     try {
+//         const result = await eventService.deleteEventFromDB(Number(id));
+//         if (result.rowCount === 0) {
+//             return sendResponse(res, 404, false, "Event not found");
+//         }
+//         sendResponse(res, 200, true, "Event deleted successfully", null);
+//     } catch (error) {
+//         console.log(error);
+//     }
+// }
 
 export const eventController = {
     createEvent,

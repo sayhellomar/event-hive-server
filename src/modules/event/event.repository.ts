@@ -48,8 +48,63 @@ async function getEventSQL(id: number) {
     return sql;
 }
 
+async function updateEventSQL(payload: Event, id: number) {
+    const {
+        title,
+        description,
+        category,
+        date,
+        location,
+        total_seats,
+        available_seats,
+        price,
+    } = payload;
+
+    const sql = await pool.query(
+        `
+        UPDATE events
+        SET
+            title = COALESCE($1, title),
+            description = COALESCE($2, description),
+            category = COALESCE($3, category),
+            date = COALESCE($4, date),
+            location = COALESCE($5, location),
+            total_seats = COALESCE($6, total_seats),
+            available_seats = COALESCE($7, available_seats),
+            price = COALESCE($8, price),
+            updated_at = now()
+        WHERE id = $9
+        RETURNING *
+    `,
+        [
+            title,
+            description,
+            category,
+            date,
+            location,
+            total_seats,
+            available_seats,
+            price,
+            id,
+        ],
+    );
+    return sql;
+}
+
+// async function deleteEventSQL(id: number) {
+//     const sql = await pool.query(
+//         `
+//         DELETE FROM events
+//         WHERE id = $1
+//     `,
+//         [id],
+//     );
+//     return sql;
+// }
+
 export const eventRepository = {
     createEventSQL,
     getEventsSQL,
     getEventSQL,
+    updateEventSQL,
 };

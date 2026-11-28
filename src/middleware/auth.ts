@@ -29,8 +29,8 @@ export default function auth(...roles: Role[]) {
                 throw new AppError("Validation failure", 400);
             }
 
-            if (user.rows[0].role !== "organizer") {
-                throw new AppError("Caller is not an organizer", 403);
+            if (!roles.includes(user.rows[0].role)) {
+                throw new AppError("Unauthorized", 403);
             }
             req.user = verifyUser;
             next();
