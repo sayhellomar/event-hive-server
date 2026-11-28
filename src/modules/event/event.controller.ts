@@ -31,6 +31,25 @@ async function getEvents(req: Request, res: Response) {
             result.rows,
         );
     } catch (error: any) {
+        sendResponse(res, 400, false, error.message);
+    }
+}
+
+async function getEvent(req: Request, res: Response) {
+    const { id } = req.params;
+    try {
+        const result = await eventService.getEventFromDB(Number(id));
+        if (result.rowCount === 0) {
+            return sendResponse(res, 404, false, "Event not found");
+        }
+        sendResponse(
+            res,
+            200,
+            true,
+            "Event retrieved successfully",
+            result.rows[0],
+        );
+    } catch (error: any) {
         console.log(error);
         sendResponse(res, 400, false, error.message);
     }
@@ -39,4 +58,5 @@ async function getEvents(req: Request, res: Response) {
 export const eventController = {
     createEvent,
     getEvents,
+    getEvent,
 };

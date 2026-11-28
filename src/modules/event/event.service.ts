@@ -11,7 +11,13 @@ async function getEventsFromDB() {
     return result;
 }
 
+async function getEventFromDB(id: number) {
+    const result = await eventRepository.getEventSQL(id);
+    return result;
+}
+
 export const eventService = {
     createEventToDB,
     getEventsFromDB,
+    getEventFromDB,
 };
