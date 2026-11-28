@@ -20,6 +20,23 @@ async function createEvent(req: Request, res: Response) {
     }
 }
 
+async function getEvents(req: Request, res: Response) {
+    try {
+        const result = await eventService.getEventsFromDB();
+        sendResponse(
+            res,
+            200,
+            true,
+            "Events retrieved successfully",
+            result.rows,
+        );
+    } catch (error: any) {
+        console.log(error);
+        sendResponse(res, 400, false, error.message);
+    }
+}
+
 export const eventController = {
     createEvent,
+    getEvents,
 };

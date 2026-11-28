@@ -5,7 +5,7 @@ async function createEventSQL(paylaod: Event, id: number) {
     const { title, description, category, date, location, total_seats, price } =
         paylaod;
     const available_seats = total_seats;
-    const organizer_id = id; // need to get the id from req.user
+    const organizer_id = id;
     const sql = await pool.query(
         `
         INSERT INTO events 
@@ -28,6 +28,14 @@ async function createEventSQL(paylaod: Event, id: number) {
     return sql;
 }
 
+async function getEventsSQL() {
+    const sql = pool.query(`
+        SELECT * FROM events ORDER BY created_at DESC
+    `);
+    return sql;
+}
+
 export const eventRepository = {
     createEventSQL,
+    getEventsSQL,
 };

@@ -6,6 +6,12 @@ async function createEventToDB(payload: Event, id: number) {
     return result;
 }
 
+async function getEventsFromDB() {
+    const result = await eventRepository.getEventsSQL();
+    return result;
+}
+
 export const eventService = {
     createEventToDB,
+    getEventsFromDB,
 };
