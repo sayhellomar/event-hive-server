@@ -3,7 +3,6 @@ import AppError from "../../errors/AppError";
 import { eventRepository } from "../event/event.repository";
 import type { Booking } from "./booking.interface";
 import { bookingRepository } from "./booking.repository";
-import { pool } from "../../db";
 
 async function bookEventToDB(payload: Booking, user: JwtPayload) {
     const { event_id, tickets_booked } = payload;
@@ -42,23 +41,17 @@ async function bookEventToDB(payload: Booking, user: JwtPayload) {
     };
 
     const result = await bookingRepository.bookEventSQL(bookingPayload);
+    await eventRepository.updateEventOnBookingSQL(tickets_booked, event_id);
 
-    // const eventPayload = {
-    //     available_seats: availableSeats,
-    // };
-    await pool.query(
-        `
-        UPDATE events
-        SET available_seats = available_seats - $1
-        WHERE id = $2
-        AND available_seats >= $1
-        RETURNING *;
-    `,
-        [tickets_booked, event_id],
-    );
+    return result;
+}
+
+async function getBookingsFromDB(attendee_id: number) {
+    const result = await bookingRepository.getBookingsSQL(attendee_id);
     return result;
 }
 
 export const bookingService = {
     bookEventToDB,
+    getBookingsFromDB,
 };

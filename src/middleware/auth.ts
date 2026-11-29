@@ -34,11 +34,22 @@ export default function auth(...roles: Role[]) {
             }
             req.user = verifyUser;
             next();
-        } catch (error: any) {
-            if (error.message === "jwt malformed") {
-                throw new AppError("Invalid token", 401);
+        } catch (error: unknown) {
+            if (error instanceof AppError) {
+                return next(error);
             }
-            throw new AppError(error.message, 500);
+            if (error instanceof jwt.TokenExpiredError) {
+                return next(new AppError("Token has expired", 401));
+            }
+
+            if (error instanceof jwt.JsonWebTokenError) {
+                return next(new AppError("Invalid token", 401));
+            }
+
+            if (error instanceof jwt.NotBeforeError) {
+                return next(new AppError("Token is not active yet", 401));
+            }
+            return next(new AppError("Internal server error", 500));
         }
     };
 }
