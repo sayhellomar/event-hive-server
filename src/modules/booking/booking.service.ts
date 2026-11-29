@@ -51,7 +51,39 @@ async function getBookingsFromDB(attendee_id: number) {
     return result;
 }
 
+async function cancelBookingFromDB(booking_id: number, attendee_id: number) {
+    const bookingSQL = await bookingRepository.getBookingSQL(booking_id);
+    if (bookingSQL.rowCount === 0) {
+        throw new AppError("Not found", 404);
+    }
+
+    const booking = bookingSQL.rows[0];
+    const eventSql = await eventRepository.getEventSQL(booking.event_id);
+    const event = eventSql.rows[0];
+
+    if (booking.attendee_id !== attendee_id) {
+        throw new AppError("Forbidden", 403);
+    }
+
+    if (booking.status === "cancelled") {
+        throw new AppError("Booking is already cancelled", 409);
+    }
+
+    if (Date.parse(event.date) < Date.now()) {
+        throw new AppError("Bad Request", 400);
+    }
+
+    const result = await bookingRepository.cancelBookingSQL(booking_id);
+    await eventRepository.updateEventOnCancelBookingSQL(
+        booking.tickets_booked,
+        event.id,
+    );
+
+    return result;
+}
+
 export const bookingService = {
     bookEventToDB,
     getBookingsFromDB,
+    cancelBookingFromDB,
 };

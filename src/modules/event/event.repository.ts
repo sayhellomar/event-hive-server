@@ -29,14 +29,14 @@ async function createEventSQL(paylaod: Event, id: number) {
 }
 
 async function getEventsSQL() {
-    const sql = pool.query(`
+    const sql = await pool.query(`
         SELECT * FROM events ORDER BY created_at DESC
     `);
     return sql;
 }
 
 async function getEventSQL(id: number) {
-    const sql = pool.query(
+    const sql = await pool.query(
         `
         SELECT events.id, title, description, category, date, location, total_seats, available_seats, price, organizer_id, jsonb_build_object('id', users.id, 'name', name, 'email', email) AS organizer, events.created_at, events.updated_at
         FROM events INNER JOIN users
@@ -108,6 +108,22 @@ async function updateEventOnBookingSQL(
     return sql;
 }
 
+async function updateEventOnCancelBookingSQL(
+    tickets_booked: number,
+    event_id: number,
+) {
+    const sql = await pool.query(
+        `
+        UPDATE events
+        SET available_seats = available_seats + $1
+        WHERE id = $2
+        RETURNING *;
+    `,
+        [tickets_booked, event_id],
+    );
+    return sql;
+}
+
 // async function deleteEventSQL(id: number) {
 //     const sql = await pool.query(
 //         `
@@ -125,4 +141,5 @@ export const eventRepository = {
     getEventSQL,
     updateEventSQL,
     updateEventOnBookingSQL,
+    updateEventOnCancelBookingSQL,
 };

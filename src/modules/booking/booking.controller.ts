@@ -39,7 +39,32 @@ async function getBookings(req: Request, res: Response) {
     }
 }
 
+async function cancelBooking(req: Request, res: Response) {
+    try {
+        const user = req?.user as JwtPayload;
+        const { id } = req.params;
+        const result = await bookingService.cancelBookingFromDB(
+            Number(id),
+            user.id,
+        );
+        if (result.rowCount === 0) {
+            return sendResponse(res, 404, false, "No booking found");
+        }
+        sendResponse(
+            res,
+            200,
+            true,
+            "Bookings cancelled successfully",
+            result.rows[0],
+        );
+    } catch (error: any) {
+        // console.log(error);
+        sendResponse(res, error.statusCode, false, error.message);
+    }
+}
+
 export const bookingController = {
     bookEvent,
     getBookings,
+    cancelBooking,
 };

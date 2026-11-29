@@ -29,7 +29,36 @@ async function getBookingsSQL(attendee_id: number) {
     return sql;
 }
 
+async function getBookingSQL(booking_id: number) {
+    const sql = await pool.query(
+        `
+        SELECT * FROM bookings
+        WHERE id = $1
+    `,
+        [booking_id],
+    );
+    return sql;
+}
+
+async function cancelBookingSQL(booking_id: number) {
+    const sql = await pool.query(
+        `
+        UPDATE bookings
+        SET 
+            status = 'cancelled',
+            updated_at = now()
+        WHERE 
+            id = $1
+        RETURNING *
+    `,
+        [booking_id],
+    );
+    return sql;
+}
+
 export const bookingRepository = {
     bookEventSQL,
     getBookingsSQL,
+    getBookingSQL,
+    cancelBookingSQL,
 };
