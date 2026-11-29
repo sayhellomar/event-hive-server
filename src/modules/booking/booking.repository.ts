@@ -40,6 +40,17 @@ async function getBookingSQL(booking_id: number) {
     return sql;
 }
 
+async function getBookingByEventIdSQL(event_id: number) {
+    const sql = await pool.query(
+        `
+        SELECT SUM(tickets_booked) FROM bookings
+        WHERE event_id = $1
+    `,
+        [event_id],
+    );
+    return sql;
+}
+
 async function cancelBookingSQL(booking_id: number) {
     const sql = await pool.query(
         `
@@ -60,5 +71,6 @@ export const bookingRepository = {
     bookEventSQL,
     getBookingsSQL,
     getBookingSQL,
+    getBookingByEventIdSQL,
     cancelBookingSQL,
 };

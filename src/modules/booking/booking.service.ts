@@ -14,7 +14,6 @@ async function bookEventToDB(payload: Booking, user: JwtPayload) {
 
     const event = eventSQL.rows[0];
     const totalPrice = Number(event.price) * tickets_booked;
-    const availableSeats = event.available_seats - tickets_booked;
     const organizerId = event.organizer_id;
 
     if (user.role === "organizer" && user.id === organizerId) {
@@ -28,7 +27,7 @@ async function bookEventToDB(payload: Booking, user: JwtPayload) {
         throw new AppError("Event date has already passed", 400);
     }
 
-    if (availableSeats < tickets_booked) {
+    if (event.available_seats < tickets_booked) {
         throw new AppError("Insufficient seats", 400);
     }
 

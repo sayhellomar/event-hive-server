@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import sendResponse from "../../utils/sendResponse";
 import { eventService } from "./event.service";
+import type { JwtPayload } from "jsonwebtoken";
 
 async function createEvent(req: Request, res: Response) {
     try {
@@ -16,7 +17,7 @@ async function createEvent(req: Request, res: Response) {
             result.rows[0],
         );
     } catch (error: any) {
-        sendResponse(res, error.cause.code || 400, false, error.message);
+        sendResponse(res, error.statusCode, false, error.message);
     }
 }
 
@@ -31,7 +32,7 @@ async function getEvents(req: Request, res: Response) {
             result.rows,
         );
     } catch (error: any) {
-        sendResponse(res, 400, false, error.message);
+        sendResponse(res, error.statusCode, false, error.message);
     }
 }
 
@@ -50,7 +51,31 @@ async function getEvent(req: Request, res: Response) {
             result.rows[0],
         );
     } catch (error: any) {
-        sendResponse(res, 400, false, error.message);
+        sendResponse(res, error.statusCode, false, error.message);
+    }
+}
+
+async function updateEvent(req: Request, res: Response) {
+    try {
+        const { id } = req.params;
+        const user = req?.user as JwtPayload;
+        const result = await eventService.updateEventToDB(
+            req.body,
+            Number(id),
+            user,
+        );
+        if (result.rowCount === 0) {
+            return sendResponse(res, 404, false, "Event not found");
+        }
+        sendResponse(
+            res,
+            200,
+            true,
+            "Event updated successfully",
+            result.rows[0],
+        );
+    } catch (error: any) {
+        sendResponse(res, error.statusCode, false, error.message);
     }
 }
 
@@ -71,4 +96,5 @@ export const eventController = {
     createEvent,
     getEvents,
     getEvent,
+    updateEvent,
 };

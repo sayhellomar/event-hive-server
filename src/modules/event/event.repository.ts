@@ -77,20 +77,21 @@ async function updateEventSQL(payload: Event, id: number) {
         RETURNING *
     `,
         [
-            title,
-            description,
-            category,
-            date,
-            location,
-            total_seats,
-            available_seats,
-            price,
+            title ?? null,
+            description ?? null,
+            category ?? null,
+            date ?? null,
+            location ?? null,
+            total_seats ?? null,
+            available_seats ?? null,
+            price ?? null,
             id,
         ],
     );
     return sql;
 }
 
+// Update event after booking
 async function updateEventOnBookingSQL(
     tickets_booked: number,
     event_id: number,
@@ -98,9 +99,11 @@ async function updateEventOnBookingSQL(
     const sql = await pool.query(
         `
         UPDATE events
-        SET available_seats = available_seats - $1
-        WHERE id = $2
-        AND available_seats >= $1
+        SET 
+            available_seats = available_seats - $1
+        WHERE 
+            id = $2
+            AND available_seats >= $1
         RETURNING *;
     `,
         [tickets_booked, event_id],
@@ -108,6 +111,7 @@ async function updateEventOnBookingSQL(
     return sql;
 }
 
+// Update event after cancel
 async function updateEventOnCancelBookingSQL(
     tickets_booked: number,
     event_id: number,
