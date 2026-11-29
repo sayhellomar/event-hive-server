@@ -79,22 +79,21 @@ async function updateEvent(req: Request, res: Response) {
     }
 }
 
-// async function deleteEvent(req: Request, res: Response) {
-//     const { id } = req.params;
-//     try {
-//         const result = await eventService.deleteEventFromDB(Number(id));
-//         if (result.rowCount === 0) {
-//             return sendResponse(res, 404, false, "Event not found");
-//         }
-//         sendResponse(res, 200, true, "Event deleted successfully", null);
-//     } catch (error) {
-//         console.log(error);
-//     }
-// }
+async function deleteEvent(req: Request, res: Response) {
+    try {
+        const { id } = req.params;
+        const user = req?.user as JwtPayload;
+        await eventService.deleteEventFromDB(Number(id), user);
+        sendResponse(res, 200, true, "Event deleted successfully", null);
+    } catch (error: any) {
+        sendResponse(res, error.statusCode, false, error.message);
+    }
+}
 
 export const eventController = {
     createEvent,
     getEvents,
     getEvent,
     updateEvent,
+    deleteEvent,
 };

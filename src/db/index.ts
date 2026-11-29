@@ -44,7 +44,7 @@ export default async function initDB() {
         await pool.query(`
             CREATE TABLE IF NOT EXISTS bookings (
                 id SERIAL PRIMARY KEY,
-                event_id INT NOT NULL REFERENCES events(id),
+                event_id INT NOT NULL REFERENCES events(id) ON DELETE CASCADE,
                 attendee_id INT NOT NULL REFERENCES users(id),
                 tickets_booked INT NOT NULL CHECK (tickets_booked > 0),
                 total_price DECIMAL(10, 2) NOT NULL,

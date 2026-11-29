@@ -128,16 +128,16 @@ async function updateEventOnCancelBookingSQL(
     return sql;
 }
 
-// async function deleteEventSQL(id: number) {
-//     const sql = await pool.query(
-//         `
-//         DELETE FROM events
-//         WHERE id = $1
-//     `,
-//         [id],
-//     );
-//     return sql;
-// }
+async function deleteEventSQL(id: number) {
+    const sql = await pool.query(
+        `
+        DELETE FROM events
+        WHERE id = $1
+    `,
+        [id],
+    );
+    return sql;
+}
 
 export const eventRepository = {
     createEventSQL,
@@ -146,4 +146,5 @@ export const eventRepository = {
     updateEventSQL,
     updateEventOnBookingSQL,
     updateEventOnCancelBookingSQL,
+    deleteEventSQL,
 };

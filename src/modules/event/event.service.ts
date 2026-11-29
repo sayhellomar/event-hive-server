@@ -69,14 +69,32 @@ async function updateEventToDB(payload: Event, id: number, user: JwtPayload) {
     return result;
 }
 
-// async function deleteEventFromDB(id: number) {
-//     const result = await eventRepository.deleteEventSQL(id);
-//     return result;
-// }
+async function deleteEventFromDB(id: number, user: JwtPayload) {
+    // Need some logic before deletion
+    const eventSql = await eventRepository.getEventSQL(id);
+    if (eventSql.rowCount === 0) {
+        throw new AppError("Event not found", 404);
+    }
+
+    const event = eventSql.rows[0];
+    console.log({ event, user });
+    if (event.organizer_id !== user.id) {
+        throw new AppError("You are not allowed to delete the event", 403);
+    }
+
+    const bookingSql = await bookingRepository.getBookingsByStatusSQL(event.id);
+    if (bookingSql.rowCount !== 0) {
+        throw new AppError("Event has confirmed bookings", 400);
+    }
+
+    const result = await eventRepository.deleteEventSQL(id);
+    return result;
+}
 
 export const eventService = {
     createEventToDB,
     getEventsFromDB,
     getEventFromDB,
     updateEventToDB,
+    deleteEventFromDB,
 };
