@@ -179,8 +179,8 @@ EventHive uses JWT-based authentication and role-based authorization.
 
 Supported roles:
 
--   `organizer` – Can create, update, and delete events.
--   `attendee` – Can browse events and book tickets.
+-   `organizer` – Can create, update, and delete own events but not allowed to book own event. Allowed to join/book other organizer events
+-   `attendee` – Can browse events and book tickets and cancel own booking
 
 Protected endpoints require an authentication token in the request's `Authorization` header.
 
@@ -199,7 +199,7 @@ Authorization: YOUR_JWT_TOKEN
 
 ## Interview Video
 
-A project walkthrough and technical explanation will be available here:
+Technical explanation will be available here:
 
 [JWT Authentication Flow](https://drive.google.com/file/d/1tvcLPzBCBJ4FuNEj6lE78AuzTonHCY0C/view?usp=drive_link)
 
