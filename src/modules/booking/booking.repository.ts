@@ -23,6 +23,7 @@ async function getBookingsSQL(attendee_id: number) {
         JOIN events
         ON event_id = events.id
         WHERE attendee_id = $1
+        ORDER BY created_at DESC
     `,
         [attendee_id],
     );

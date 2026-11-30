@@ -25,7 +25,7 @@ async function loginUser(req: Request, res: Response) {
         const result = await authService.loginUserToDB(req.body);
         sendResponse(res, 200, true, "Login successful", result);
     } catch (error: any) {
-        sendResponse(res, error?.cause?.code || 400, false, error.message);
+        sendResponse(res, error.statusCode, false, error.message);
     }
 }
 

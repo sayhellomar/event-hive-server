@@ -70,14 +70,12 @@ async function updateEventToDB(payload: Event, id: number, user: JwtPayload) {
 }
 
 async function deleteEventFromDB(id: number, user: JwtPayload) {
-    // Need some logic before deletion
     const eventSql = await eventRepository.getEventSQL(id);
     if (eventSql.rowCount === 0) {
         throw new AppError("Event not found", 404);
     }
 
     const event = eventSql.rows[0];
-    console.log({ event, user });
     if (event.organizer_id !== user.id) {
         throw new AppError("You are not allowed to delete the event", 403);
     }

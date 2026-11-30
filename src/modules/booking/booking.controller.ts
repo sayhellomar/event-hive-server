@@ -58,7 +58,6 @@ async function cancelBooking(req: Request, res: Response) {
             result.rows[0],
         );
     } catch (error: any) {
-        // console.log(error);
         sendResponse(res, error.statusCode, false, error.message);
     }
 }

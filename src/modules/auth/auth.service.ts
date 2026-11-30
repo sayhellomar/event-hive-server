@@ -2,6 +2,7 @@ import bcrypt from "bcryptjs";
 import type { LoginPayload, RegisterPayload } from "./auth.interface";
 import { authRepository } from "./auth.repository";
 import jwt from "jsonwebtoken";
+import AppError from "../../errors/AppError";
 
 async function createUserToDB(payload: RegisterPayload) {
     const result = await authRepository.createUserSQL(payload);
@@ -13,9 +14,7 @@ async function loginUserToDB(payload: LoginPayload) {
     const result = await authRepository.loginUserSQL(email);
 
     if (result.rowCount === 0) {
-        throw new Error("Invalid email or password", {
-            cause: { code: 401 },
-        });
+        throw new AppError("Invalid email or password", 401);
     }
 
     const verifyPassword = await bcrypt.compare(
@@ -24,9 +23,7 @@ async function loginUserToDB(payload: LoginPayload) {
     );
 
     if (!verifyPassword) {
-        throw new Error("Invalid email or password", {
-            cause: { code: 401 },
-        });
+        throw new AppError("Invalid email or password", 401);
     }
 
     delete result.rows[0].password;

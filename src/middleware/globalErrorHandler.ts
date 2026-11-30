@@ -15,5 +15,10 @@ export default function globalErrorHandler(
         statusCode = err.statusCode;
         message = err.message;
     }
+
+    if (err instanceof SyntaxError && "body" in err) {
+        statusCode = 400;
+        message = "Invalid JSON format";
+    }
     sendResponse(res, statusCode, false, message);
 }
